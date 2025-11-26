@@ -1,0 +1,23 @@
+{
+    "wifi": {
+        "ssid": "UnitreeEdu_2025_2.4G",
+        "password": "Unitree#9035",
+        "interface": "wlan0"
+    },
+    "referee": {
+        "mode": "ethernet",
+        "ip": "192.168.123.144",
+        "port": 18888,
+        "heartbeat_interval_ms": 10000
+    },
+    "mcf_monitor": {
+        "check_interval_ms": 10000,
+        "enable_auto_disable": false,
+        "debug_mode": true
+    },
+    "remote_control": {
+        "disable_combo": ["L1", "R1"],
+        "enable_combo": ["L2", "R2"],
+        "combo_hold_duration_ms": 500
+    }
+}
