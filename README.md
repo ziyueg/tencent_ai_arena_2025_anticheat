@@ -1,43 +1,45 @@
-# Unitree Go2 Anti-Cheat System
+# Unitree Go2 反作弊系统
 
-A robust anti-cheat monitoring system for Tencent AI Arena Go2 robot competitions. This system prevents competitors from using the built-in MCF (Motion Control Framework) during competitions by continuously monitoring and reporting the MCF service status to a remote judge terminal.
+中文版 | [English](README_EN.md)
 
-## Table of Contents
+本项目为腾讯 AI Arena Go2 机器人赛事打造了一套可靠的反作弊监控系统，通过持续检测并上报 MCF（Motion Control Framework）服务状态，防止选手在比赛过程中启用内置 MCF，从而确保只运行选手训练的策略。
 
-- [Overview](#overview)
-- [System Architecture](#system-architecture)
-- [Features](#features)
-- [Hardware Requirements](#hardware-requirements)
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [Usage](#usage)
-- [Remote Controller Commands](#remote-controller-commands)
-- [Monitoring & Alerts](#monitoring--alerts)
-- [Troubleshooting](#troubleshooting)
-- [Technical Details](#technical-details)
+## 目录
 
----
-
-## Overview
-
-### Competition Rules
-
-To ensure fair competition, participants must:
-- **DISABLE MCF** before competition starts (using trained RL policy only)
-- **NOT re-enable MCF** during competition (automatic violation alert)
-- **RE-ENABLE MCF** after competition ends (for robot safety)
-
-### System Purpose
-
-The anti-cheat system:
-1. Allows manual MCF control via remote controller button combos
-2. Continuously monitors MCF service status (10-second intervals during competition)
-3. Broadcasts status to referee terminal over network TCP connection
-4. Automatically detects and reports violations (MCF running during competition)
+- [概览](#概览)
+- [系统架构](#系统架构)
+- [功能特性](#功能特性)
+- [硬件要求](#硬件要求)
+- [安装](#安装)
+- [配置](#配置)
+- [使用方法](#使用方法)
+- [遥控器指令](#遥控器指令)
+- [监控与告警](#监控与告警)
+- [故障排查](#故障排查)
+- [技术细节](#技术细节)
 
 ---
 
-## System Architecture
+## 概览
+
+### 竞赛规则
+
+为保证公平竞赛，参赛者需要：
+- 比赛开始前 **关闭 MCF**（仅使用训练好的 RL 策略）
+- 比赛期间 **不得重新开启 MCF**（系统会自动告警）
+- 比赛结束后 **重新开启 MCF**（保障机器人安全）
+
+### 系统目标
+
+该反作弊系统能够：
+1. 通过遥控器按键组合手动控制 MCF 开关
+2. 在比赛期间每 10 秒检测一次 MCF 服务状态
+3. 通过 TCP 向裁判端广播状态
+4. 自动检测并上报违规（比赛期间 MCF 运行）
+
+---
+
+## 系统架构
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -63,7 +65,7 @@ The anti-cheat system:
 │  │  │  SSID: UnitreeEdu_2025_2.4G                     │   │ │
 │  │  │  Driver: aic8800_fdrv                           │   │ │
 │  │  └─────────────────────────────────────────────────┘   │ │
-│  └────────────────────────────────────────────────────────┘ │
+│  └───────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────┘
                           │ Network TCP
                           │ (Port 18888, WiFi or Ethernet)
@@ -81,86 +83,86 @@ The anti-cheat system:
 
 ---
 
-## Features
+## 功能特性
 
-### ✅ Remote Controller Integration
-- **L1+R1 combo** (hold 500ms): Disable MCF → Start competition
-- **L2+R2 combo** (hold 500ms): Enable MCF → End competition
-- Real-time button state detection with debouncing
+### ✅ 遥控器集成
+- **L1+R1 组合**（按住 500ms）：关闭 MCF → 进入比赛
+- **L2+R2 组合**（按住 500ms）：开启 MCF → 结束比赛
+- 实时按键状态检测，带防抖
 
-### ✅ MCF Monitoring
-- Status checks every 10 seconds during competition (using ServiceList API)
-- Read-only status queries to avoid jamming App channels
-- Automatic violation detection if MCF runs during competition
-- Optional auto-disable mode (configurable)
+### ✅ MCF 监控
+- 比赛期间每 10 秒检查一次状态（使用 ServiceList 接口）
+- 只读查询，避免影响 App 通道
+- 若比赛期间 MCF 运行则自动判违规
+- 可选自动关闭模式（可配置）
 
-### ✅ WiFi Communication
-- Automatic driver installation (Tenda AX300 with aic8800_fdrv driver)
-- Auto-connect to competition WiFi
-- TCP heartbeat broadcasting (10-second interval)
-- JSON-formatted status messages
-- Supports both WiFi and Ethernet modes
+### ✅ WiFi 通信
+- 自动安装驱动（Tenda AX300，aic8800_fdrv）
+- 自动连接赛事 WiFi
+- 10 秒 TCP 心跳广播
+- JSON 格式状态消息
+- 支持 WiFi 与以太网双模式
 
-### ✅ Referee Dashboard
-- Real-time heartbeat monitoring
-- Competition start/end event logging
-- Critical violation alerts with timestamps
-- Connection statistics
-
----
-
-## Hardware Requirements
-
-### On Go2 Robot (Jetson Orin Nano)
-- **OS**: Ubuntu 20.04 ARM64
-- **Network**: Ethernet (eth0) + WiFi USB adapter (optional)
-- **WiFi Adapter**: Tenda AX300 (aic8800_fdrv driver)
-- **Memory**: 2GB+ available
-- **Storage**: 500MB free space
-
-### On Judge Terminal
-- **OS**: Any (Ubuntu/macOS/Windows)
-- **Network**: WiFi connection to same network
-- **Python**: 3.6+ with standard library
+### ✅ 裁判端展示
+- 实时心跳监控
+- 比赛开始/结束事件日志
+- 带时间戳的关键违规告警
+- 连接统计信息
 
 ---
 
-## Installation
+## 硬件要求
 
-### Prerequisites
+### 机器人端（Jetson Orin Nano）
+- **系统**：Ubuntu 20.04 ARM64
+- **网络**：以太网（eth0）+ 可选 USB WiFi 网卡
+- **WiFi 网卡**：Tenda AX300（aic8800_fdrv 驱动）
+- **内存**：可用 2GB+
+- **存储**：可用 500MB
 
-Ensure the following are available on the Jetson:
-- Unitree SDK2 installed at `~/unitree_sdk2`
+### 裁判端
+- **系统**：Ubuntu/macOS/Windows 均可
+- **网络**：与机器人同网段 WiFi
+- **Python**：3.6+，使用标准库
+
+---
+
+## 安装
+
+### 前置条件
+
+确保 Jetson 已具备：
+- Unitree SDK2 安装在 `~/unitree_sdk2`
 - Python 3.8+
-- Build tools: `cmake`, `g++`, `make`
+- 构建工具：`cmake`、`g++`、`make`
 
-### Quick Install (Automated)
+### 快速安装（自动化）
 
 ```bash
-# 1. Transfer files to Jetson
+# 1. 将文件传到 Jetson
 scp -r anticheat_src unitree@192.168.123.222:~/
 scp anticheat_config.json unitree@192.168.123.222:~/
 
-# 2. SSH into Jetson
+# 2. SSH 登录
 ssh unitree@192.168.123.222
 
-# 3. Run automated setup
+# 3. 一键安装
 cd ~/anticheat_src
 chmod +x *.sh
 sudo ./setup_all.sh
 ```
 
-The automated script will:
-1. ✅ Detect and install WiFi driver (if needed)
-2. ✅ Connect to competition WiFi
-3. ✅ Build anti-cheat daemon
-4. ✅ Copy configuration files
+脚本将自动：
+1. ✅ 检测并安装 WiFi 驱动（如需）
+2. ✅ 连接赛事 WiFi
+3. ✅ 构建反作弊守护进程
+4. ✅ 拷贝配置文件
 
-### Manual Installation
+### 手动安装
 
-If automated setup fails, follow these steps:
+若自动化失败，按以下步骤：
 
-#### Step 1: Install WiFi Driver
+#### 步骤 1：安装 WiFi 驱动
 
 ```bash
 cd ~/anticheat_src
@@ -168,26 +170,26 @@ chmod +x install_wifi_driver.sh
 sudo ./install_wifi_driver.sh
 ```
 
-Verify WiFi interface exists:
+确认网卡存在：
 ```bash
 ip link show wlan0
 ```
 
-#### Step 2: Connect to WiFi
+#### 步骤 2：连接 WiFi
 
 ```bash
 chmod +x connect_wifi.sh
 ./connect_wifi.sh "UnitreeEdu_2025_2.4G" "Unitree#9035"
 ```
 
-Verify connection:
+验证连接：
 ```bash
-iwgetid -r wlan0        # Should show: UnitreeEdu_2025_2.4G
-ip addr show wlan0      # Should have IP address
-ping 8.8.8.8            # Test connectivity
+iwgetid -r wlan0        # 预期：UnitreeEdu_2025_2.4G
+ip addr show wlan0      # 应获得 IP
+ping 8.8.8.8            # 测试连通性
 ```
 
-#### Step 3: Build Anti-Cheat Daemon
+#### 步骤 3：构建守护进程
 
 ```bash
 cd ~/anticheat_src
@@ -196,9 +198,9 @@ cmake ..
 make -j$(nproc)
 ```
 
-Should produce: `./build/go2_anticheat`
+生成的可执行文件位于：`./build/go2_anticheat`
 
-#### Step 4: Copy Configuration
+#### 步骤 4：拷贝配置
 
 ```bash
 cp ~/anticheat_config.json ~/anticheat_src/build/
@@ -206,9 +208,9 @@ cp ~/anticheat_config.json ~/anticheat_src/build/
 
 ---
 
-## Configuration
+## 配置
 
-Edit `anticheat_config.json` to customize settings:
+在 `anticheat_config.json` 中可调整：
 
 ```json
 {
@@ -236,38 +238,38 @@ Edit `anticheat_config.json` to customize settings:
 }
 ```
 
-### Configuration Options
+### 配置项说明
 
-| Section | Parameter | Description | Default |
-|---------|-----------|-------------|---------|
-| **wifi** | `ssid` | Competition WiFi network name | `UnitreeEdu_2025_2.4G` |
-| | `password` | WiFi password | `Unitree#9035` |
-| | `interface` | WiFi interface name | `wlan0` |
-| **referee** | `mode` | Connection mode (`wifi` or `ethernet`) | `ethernet` |
-| | `ip` | Referee server IP address | `192.168.123.144` |
-| | `port` | TCP port | `18888` |
-| | `heartbeat_interval_ms` | Heartbeat frequency | `10000` (10 seconds) |
-| **mcf_monitor** | `check_interval_ms` | MCF status check frequency (active during competition only) | `10000` (10 seconds) |
-| | `enable_auto_disable` | Auto-disable MCF if violation detected | `false` |
-| | `debug_mode` | Enable verbose logging | `true` |
-| **remote_control** | `disable_combo` | Buttons to disable MCF (start competition) | `["L1", "R1"]` |
-| | `enable_combo` | Buttons to enable MCF (end competition) | `["L2", "R2"]` |
-| | `combo_hold_duration_ms` | Required button hold duration | `500` |
+| Section | Parameter | 描述 | 默认值 |
+|---------|-----------|------|--------|
+| **wifi** | `ssid` | 赛事 WiFi SSID | `UnitreeEdu_2025_2.4G` |
+| | `password` | WiFi 密码 | `Unitree#9035` |
+| | `interface` | WiFi 网卡名称 | `wlan0` |
+| **referee** | `mode` | 连接模式（`wifi` / `ethernet`） | `ethernet` |
+| | `ip` | 裁判端 IP | `192.168.123.144` |
+| | `port` | TCP 端口 | `18888` |
+| | `heartbeat_interval_ms` | 心跳周期 | `10000`（10 秒） |
+| **mcf_monitor** | `check_interval_ms` | 比赛时的 MCF 检测周期 | `10000`（10 秒） |
+| | `enable_auto_disable` | 违规时是否自动关闭 MCF | `false` |
+| | `debug_mode` | 是否打印调试日志 | `true` |
+| **remote_control** | `disable_combo` | 关闭 MCF（开始比赛）的按键组合 | `["L1", "R1"]` |
+| | `enable_combo` | 开启 MCF（结束比赛）的按键组合 | `["L2", "R2"]` |
+| | `combo_hold_duration_ms` | 按住判定时间 | `500` |
 
 ---
 
-## Usage
+## 使用方法
 
-### On Go2 Robot (Jetson)
+### 机器人端（Jetson）
 
-#### Start Anti-Cheat Daemon
+#### 启动反作弊守护进程
 
 ```bash
 cd ~/anticheat_src/build
 sudo ./go2_anticheat
 ```
 
-Expected output:
+典型输出：
 ```
 ============================================
  Unitree Go2 Anti-Cheat System
@@ -294,15 +296,15 @@ Expected output:
 [Main] Press Ctrl+C to stop
 ```
 
-### On Judge Terminal
+### 裁判端
 
-#### Start Referee Server
+#### 启动裁判服务器
 
 ```bash
 python3 referee_server.py --host 0.0.0.0 --port 18888
 ```
 
-Expected output:
+典型输出：
 ```
 [18:30:00] 🏁 Starting Referee Server...
 [18:30:00] Listening on 0.0.0.0:18888
@@ -314,25 +316,25 @@ Expected output:
 
 ---
 
-## Remote Controller Commands
+## 遥控器指令
 
-### Before Competition
+### 比赛前
 
-1. **Power on robot** and remote controller
-2. **Connect robot** to network (ethernet + WiFi)
-3. **Start anti-cheat daemon** on Jetson
-4. **Start referee server** on judge terminal
+1. **开启机器人**与遥控器
+2. **连接网络**（以太网 + WiFi）
+3. 在 Jetson 上 **启动反作弊守护进程**
+4. 在裁判端 **启动裁判服务器**
 
-### Start Competition
+### 开始比赛
 
-1. **Hold L1+R1** for 0.5 seconds
-2. Wait for confirmation:
+1. **按住 L1+R1** 0.5 秒
+2. 等待确认：
    ```
    [AntiCheat] ⚠️  DISABLE COMBO DETECTED: L1+R1
    [AntiCheat] Disabling MCF...
    [AntiCheat] ✅ MCF DISABLED - COMPETITION STARTED
    ```
-3. Referee terminal shows:
+3. 裁判端显示：
    ```
    ============================================================
    [18:30:10] 🏁 COMPETITION STARTED
@@ -340,16 +342,16 @@ Expected output:
    ============================================================
    ```
 
-### End Competition
+### 结束比赛
 
-1. **Hold L2+R2** for 0.5 seconds
-2. Wait for confirmation:
+1. **按住 L2+R2** 0.5 秒
+2. 等待确认：
    ```
    [AntiCheat] ✅ ENABLE COMBO DETECTED: L2+R2
    [AntiCheat] Enabling MCF...
    [AntiCheat] ✅ MCF ENABLED - COMPETITION ENDED
    ```
-3. Referee terminal shows:
+3. 裁判端显示：
    ```
    ============================================================
    [18:45:30] 🏁 COMPETITION ENDED
@@ -359,11 +361,11 @@ Expected output:
 
 ---
 
-## Monitoring & Alerts
+## 监控与告警
 
-### Heartbeat Messages
+### 心跳消息
 
-Every 10 seconds, the daemon sends:
+比赛时每 10 秒发送：
 ```json
 {
     "type": "heartbeat",
@@ -373,9 +375,9 @@ Every 10 seconds, the daemon sends:
 }
 ```
 
-### Competition Events
+### 比赛事件
 
-When MCF is disabled/enabled:
+当 MCF 关闭/开启时：
 ```json
 {
     "type": "event",
@@ -387,9 +389,9 @@ When MCF is disabled/enabled:
 }
 ```
 
-### Violation Alerts
+### 违规告警
 
-If MCF is detected running during competition:
+若比赛期间检测到 MCF 运行：
 ```json
 {
     "type": "violation",
@@ -399,7 +401,7 @@ If MCF is detected running during competition:
 }
 ```
 
-Referee terminal displays:
+裁判端会显示：
 ```
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 [18:35:22] ⚠️⚠️⚠️  VIOLATION DETECTED ⚠️⚠️⚠️
@@ -411,124 +413,124 @@ Referee terminal displays:
 
 ---
 
-## Troubleshooting
+## 故障排查
 
-### WiFi Driver Issues
+### WiFi 驱动问题
 
-**Problem**: `wlan0` interface not found
+**问题**：找不到 `wlan0` 网卡
 
-**Solution**:
+**解决**：
 ```bash
-# Check if driver module is loaded
+# 检查驱动是否加载
 lsmod | grep aic8800
 
-# If not loaded, load manually
+# 未加载则手动加载
 sudo modprobe aic8800_fdrv
 
-# If module doesn't exist, reinstall driver
+# 模块不存在则重新安装驱动
 cd ~/anticheat_src
 sudo ./install_wifi_driver.sh
 ```
 
-### WiFi Connection Issues
+### WiFi 连接问题
 
-**Problem**: Cannot connect to WiFi
+**问题**：无法连接 WiFi
 
-**Solution**:
+**解决**：
 ```bash
-# Check WiFi is up
+# 确认网卡已启用
 sudo ip link set wlan0 up
 
-# Scan for networks
+# 扫描网络
 sudo iwlist wlan0 scan | grep -i unitree
 
-# Reconnect manually
+# 手动重连
 ./connect_wifi.sh "UnitreeEdu_2025_2.4G" "Unitree#9035"
 
-# Check connection
+# 查看连接状态
 iwgetid -r wlan0
 ip addr show wlan0
 ```
 
-### Compilation Errors
+### 编译错误
 
-**Problem**: `unitree_sdk2` not found
+**问题**：找不到 `unitree_sdk2`
 
-**Solution**:
+**解决**：
 ```bash
-# Verify SDK path
+# 检查 SDK 路径
 ls ~/unitree_sdk2/include/unitree/robot
 
-# If not found, set custom path in CMakeLists.txt
+# 若路径不同，在 CMakeLists.txt 中指定
 cmake -DUNITREE_SDK_PATH=/path/to/your/sdk ..
 ```
 
-**Problem**: `nlohmann/json.hpp` not found
+**问题**：找不到 `nlohmann/json.hpp`
 
-**Solution**:
+**解决**：
 ```bash
-# The header should be in the existing anti-cheat directory
+# 头文件应在现有反作弊目录内
 ls /home/unitree/tencent_ai_arena_anticheat/go2_judge_core/include/nlohmann/
 
-# Update CMakeLists.txt if needed
+# 如有需要，更新 CMakeLists.txt
 ```
 
-### Runtime Errors
+### 运行时错误
 
-**Problem**: Cannot initialize MCF controller
+**问题**：无法初始化 MCF 控制器
 
-**Solution**:
+**解决**：
 ```bash
-# Check SDK initialization
+# 检查 SDK 初始化
 sudo ./go2_anticheat
 
-# Check network interface
+# 检查网络接口
 ip link show eth0
 
-# Try different interface
-# Edit config.json or pass as argument
+# 如需切换接口
+# 修改 config.json 或通过参数传入
 ```
 
-**Problem**: TCP connection failed
+**问题**：TCP 连接失败
 
-**Solution**:
+**解决**：
 ```bash
-# Verify referee server is running
-# On judge terminal:
+# 确认裁判服务已运行
+# 在裁判端执行：
 netstat -an | grep 18888
 
-# Check firewall
+# 检查防火墙
 sudo ufw allow 18888/tcp
 
-# Test connection
+# 测试连通
 telnet 192.168.1.100 18888
 ```
 
-### Remote Controller Not Working
+### 遥控器无响应
 
-**Problem**: Button combos not detected
+**问题**：按键组合无效
 
-**Solution**:
+**解决**：
 ```bash
-# Check remote controller connection
-# Should see output when pressing buttons
+# 检查遥控器连接
+# 按键时应有输出
 
-# Verify DDS topic
-# In separate terminal:
+# 验证 DDS 话题
+# 在另一个终端执行：
 sudo ~/unitree_sdk2/example/wireless_controller/wireless_controller eth0
 
-# Check button mappings in config.json
+# 核对 config.json 中按键映射
 ```
 
 ---
 
-## Technical Details
+## 技术细节
 
-### MCF Service Control
+### MCF 服务控制
 
-The system uses two Unitree SDK2 APIs:
+系统使用 Unitree SDK2 的两个接口：
 
-**ServiceSwitch()** - Enable/Disable MCF:
+**ServiceSwitch()** —— 开/关 MCF：
 ```cpp
 int32_t status;
 int32_t result = client.ServiceSwitch("mcf", 0, status);
@@ -536,60 +538,60 @@ int32_t result = client.ServiceSwitch("mcf", 0, status);
 // status: 0 = running, 1 = stopped
 ```
 
-**ServiceList()** - Read-only status query (recommended for monitoring):
+**ServiceList()** —— 只读状态查询（推荐监控使用）：
 ```cpp
 std::vector<unitree::robot::go2::ServiceState> serviceList;
 int32_t result = client.ServiceList(serviceList);
-// Iterate through serviceList to find MCF service
+// 遍历 serviceList 查找 MCF 服务
 // service.status: 0 = running, 1 = stopped
 ```
 
-**Why ServiceList() for monitoring?**
-- Read-only operation, no side effects
-- Does not interfere with App/SDK control channels
-- Safe to call frequently during competition
-- ServiceSwitch() both queries AND changes state, causing conflicts
+**为何监控用 ServiceList()?**
+- 纯查询，无副作用
+- 不干扰 App/SDK 通道
+- 比赛期间可高频调用
+- ServiceSwitch() 既查询又改状态，易产生冲突
 
-Error codes:
-- `0`: Success
-- `5201`: Service switch execution error
-- `5202`: Service is protected
+错误码：
+- `0`：成功
+- `5201`：服务切换执行错误
+- `5202`：服务被保护
 
-### Remote Controller Protocol
+### 遥控器协议
 
-Button combo detection uses:
-1. **State tracking**: Detect press/release transitions
-2. **Combo validation**: All buttons in combo must be pressed
-3. **Duration timer**: Hold for configured duration (default 500ms)
-4. **Debouncing**: Prevent multiple triggers
+按键组合检测逻辑：
+1. **状态跟踪**：检测按下/抬起
+2. **组合校验**：组合内按键需全部按下
+3. **持续计时**：按住达设定时间（默认 500ms）
+4. **防抖**：防止重复触发
 
-### TCP Protocol
+### TCP 协议
 
-Messages are newline-delimited JSON:
+消息为换行分隔的 JSON：
 ```
 {"type":"heartbeat",...}\n
 {"type":"event",...}\n
 {"type":"violation",...}\n
 ```
 
-Connection handling:
-- Auto-reconnect on disconnect
-- 5-second timeout
-- Non-blocking sends
+连接处理：
+- 断线自动重连
+- 5 秒超时
+- 非阻塞发送
 
 ---
 
-## License
+## 许可证
 
-This is proprietary software for Tencent AI Arena 2025 competition use only.
+本软件为腾讯 AI Arena 2025 赛事专用，禁止未经授权的其他用途。
 
-## Support
+## 支持
 
-For issues or questions:
-- Check this README first
-- Review log output for errors
-- Contact competition organizers
+如有问题：
+- 先查看本 README
+- 查看日志输出定位错误
+- 联系赛事组织方
 
 ---
 
-**Competition Fair Play**: This system ensures all competitors use only their trained RL policies during competition, maintaining fairness and integrity.
+**公平竞赛**：该系统确保参赛者在比赛中仅运行自己训练的 RL 策略，维护公平与公正。
