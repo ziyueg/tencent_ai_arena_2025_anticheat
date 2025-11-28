@@ -6,10 +6,18 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_BUILD_TYPE Debug)
 
 # Unitree SDK2
-set(UNITREE_SDK_PATH "$ENV{HOME}/unitree_sdk2" CACHE PATH "Path to Unitree SDK2")
+set(UNITREE_SDK_PATH "/home/unitree/unitree_sdk2" CACHE PATH "Path to Unitree SDK2")
 if(NOT EXISTS "${UNITREE_SDK_PATH}")
     message(FATAL_ERROR "Unitree SDK2 not found at ${UNITREE_SDK_PATH}")
 endif()
+
+# nlohmann/json dependency
+include(FetchContent)
+FetchContent_Declare(
+    nlohmann_json
+    URL https://github.com/nlohmann/json/releases/download/v3.11.2/json.tar.xz
+)
+FetchContent_MakeAvailable(nlohmann_json)
 
 # Source files
 set(SOURCES
@@ -19,7 +27,7 @@ set(SOURCES
 # Executable
 add_executable(go2_anticheat ${SOURCES})
 
-# Include directories - same as existing working anti-cheat
+# Include directories
 target_include_directories(go2_anticheat PRIVATE 
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${UNITREE_SDK_PATH}/include
@@ -34,12 +42,13 @@ target_link_directories(go2_anticheat PRIVATE
     /usr/local/lib
 )
 
-# Link libraries - same as existing working anti-cheat
+# Link libraries
 target_link_libraries(go2_anticheat
     unitree_sdk2
     ddscxx
     ddsc
     pthread
+    nlohmann_json::nlohmann_json
 )
 
 # Install target
